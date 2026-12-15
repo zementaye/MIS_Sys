@@ -9,3 +9,6 @@ out/
 src/generated/
 .vercel
 .env*.local
+
+.vercel
+.env*
