@@ -12,9 +12,7 @@ type Technician = { id: number; fullName: string; role: string };
 const HOSTNAME_PREFIX = "AUC-HQ-";
 
 // Unsubmitted-form draft, kept in the browser only (never sent to the
-// server). Deliberately excludes the Outlook password on every save/load —
-// stashing a plaintext credential in localStorage would be a real risk on
-// a shared reception PC, so that field always has to be retyped.
+// server). The form no longer collects an Outlook password at all.
 const DRAFT_KEY_PREFIX = "arp-register-device-draft";
 
 type CustomerState = {
@@ -23,7 +21,6 @@ type CustomerState = {
   customerFullName: string;
   phoneNumber: string;
   outlookEmail: string;
-  outlookPassword: string;
   regionalOffice: string;
 };
 
@@ -34,7 +31,6 @@ function defaultCustomer(): CustomerState {
     customerFullName: "",
     phoneNumber: "",
     outlookEmail: "",
-    outlookPassword: "",
     regionalOffice: "",
   };
 }
@@ -84,7 +80,7 @@ function loadDraft(draftKey: string): { customer: CustomerState; devices: Device
     const devices = Array.isArray(parsed.devices) && parsed.devices.length > 0 ? parsed.devices : null;
     if (!devices) return null;
     return {
-      customer: { ...defaultCustomer(), ...parsed.customer, outlookPassword: "" },
+      customer: { ...defaultCustomer(), ...parsed.customer },
       devices,
     };
   } catch {
@@ -176,7 +172,7 @@ export function RegisterDeviceForm({
       }
       window.localStorage.setItem(
         DRAFT_KEY,
-        JSON.stringify({ customer: { ...customer, outlookPassword: "" }, devices })
+        JSON.stringify({ customer, devices })
       );
     } catch {
       // Best-effort — private browsing or a full storage quota can block this.
@@ -254,7 +250,6 @@ export function RegisterDeviceForm({
       customerFullName: c.fullName,
       phoneNumber: c.phoneNumber,
       outlookEmail: c.outlookEmail.replace(/@africanunion\.org$/i, ""),
-      outlookPassword: "",
       regionalOffice: c.regionalOffice ?? "",
     });
     setSuggestions([]);
@@ -274,7 +269,7 @@ export function RegisterDeviceForm({
             >
               <span className="font-medium text-stone-900">{c.fullName}</span>
               <span className="block text-xs text-stone-500">
-                {c.phoneNumber} · {c.outlookEmail}
+                {c.phoneNumber ? `${c.phoneNumber} · ` : ""}{c.outlookEmail}
               </span>
             </button>
           </li>
@@ -461,7 +456,7 @@ export function RegisterDeviceForm({
         <div className="relative">
           <input
             className="input"
-            placeholder="Phone number"
+            placeholder="Phone number (optional)"
             value={customer.phoneNumber}
             onChange={(e) => {
               setCustomerField("phoneNumber", e.target.value);
@@ -471,7 +466,6 @@ export function RegisterDeviceForm({
               if (customer.phoneNumber.trim().length >= 3) scheduleCustomerSearch("phone", customer.phoneNumber);
             }}
             onBlur={() => setTimeout(() => setSuggestionsFor((f) => (f === "phone" ? null : f)), 150)}
-            required
           />
           {renderSuggestions("phone")}
         </div>
@@ -497,17 +491,6 @@ export function RegisterDeviceForm({
           </div>
           {renderSuggestions("outlook")}
         </div>
-        <input
-          type="password"
-          className="input"
-          placeholder={
-            customer.customerId
-              ? "Outlook password (leave blank to keep the one on file)"
-              : "Outlook password (stored encrypted)"
-          }
-          value={customer.outlookPassword}
-          onChange={(e) => setCustomerField("outlookPassword", e.target.value)}
-        />
         {site === "Intra" && (
           <input
             className="input"

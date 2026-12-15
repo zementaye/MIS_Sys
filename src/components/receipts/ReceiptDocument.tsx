@@ -61,7 +61,7 @@ export function ReceiptDocument({ job, receipt }: { job: ReceiptDocJob; receipt:
           <SectionTitle>Customer Information</SectionTitle>
           <FieldList>
             <Field label="Full Name" value={customerDisplayName} />
-            <Field label="Phone Number" value={customer.phoneNumber} />
+            <Field label="Phone Number" value={customer.phoneNumber || "—"} />
             <Field label="Outlook Email" value={customer.outlookEmail} />
             <Field label="Device Given By" value={job.givenByName} />
           </FieldList>

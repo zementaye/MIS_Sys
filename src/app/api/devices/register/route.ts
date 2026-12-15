@@ -10,9 +10,9 @@ const RegisterDeviceSchema = z.object({
   customerId: z.string().default(""), // set when reusing/updating an existing customer
   title: z.enum(["Mr", "Ms", ""]).optional().default(""),
   customerFullName: z.string().trim().min(1).max(150),
-  phoneNumber: z.string().trim().min(1).max(30),
+  phoneNumber: z.string().trim().max(30).optional().default(""), // optional; stored as "" when blank (DB column is NOT NULL)
   outlookEmail: z.string().trim().min(1), // local part or full address; normalized below
-  outlookPassword: z.string().default(""),
+  outlookPassword: z.string().default(""), // no longer collected by the form; blank stores an empty credential
   regionalOffice: z.string().trim().max(150).optional().default(""),
   // Which register page the form was opened from (Local or Intra).
   site: z.enum(["Local", "Intra"]).default("Local"),
@@ -73,7 +73,6 @@ export async function POST(req: NextRequest) {
 
   if (
     data.customerFullName === "" ||
-    data.phoneNumber === "" ||
     normalizedEmail === "" ||
     data.givenByName === "" ||
     data.aucAssetBarcode === "" ||
@@ -82,6 +81,9 @@ export async function POST(req: NextRequest) {
     reportedProblem === ""
   ) {
     return NextResponse.json({ error: "Please complete every required field." }, { status: 400 });
+  }
+  if (data.phoneNumber !== "" && data.phoneNumber.replace(/\D/g, "").length < 7) {
+    return NextResponse.json({ error: "Please enter a valid customer phone number, or leave it blank." }, { status: 400 });
   }
   if (data.site === "Intra" && data.regionalOffice === "") {
     return NextResponse.json({ error: "Regional office is required for Intra devices." }, { status: 400 });

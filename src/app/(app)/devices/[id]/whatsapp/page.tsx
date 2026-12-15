@@ -62,7 +62,7 @@ export default async function WhatsappMessagePage({
 
   let pageError = getWhatsappWorkflowError(messageType, job.status);
   if (!pageError && !normalizedPhone) {
-    pageError = "The customer phone number is not valid for WhatsApp.";
+    pageError = job.customer.phoneNumber.trim() === "" ? "No phone number is on file for this customer, so a WhatsApp message can't be prepared." : "The customer phone number is not valid for WhatsApp.";
   }
 
   // For "Ready": a customer with several devices in for repair should only

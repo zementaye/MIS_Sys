@@ -93,7 +93,7 @@ export default async function ViewDevicePage({ params }: { params: Promise<{ id:
             <h2 className="text-sm font-semibold text-slate-900">Customer</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <Row label="Name" value={`${device.customer.title ?? ""} ${device.customer.fullName}`.trim()} />
-              <Row label="Phone" value={device.customer.phoneNumber} />
+              <Row label="Phone" value={device.customer.phoneNumber || "—"} />
               <Row label="Outlook email" value={device.customer.outlookEmail} />
               <div>
                 <dt className="text-xs text-slate-400">Outlook password</dt>
