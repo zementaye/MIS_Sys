@@ -58,18 +58,21 @@ export function getNavGroups(role: SessionPayload["role"]) {
   const isReception = role === "Reception";
   const isTechnician = role === "Technician";
 
-  const deviceItems = (guideHref: string): NavItem[] => [
+  // Each group gets its own URLs (/local/devices..., /intra/devices...) so the
+  // sidebar highlights only the group the person is actually in. The pages
+  // behind them are still the same shared components for now.
+  const deviceItems = (site: "local" | "intra", guideHref: string): NavItem[] => [
     ...(isAdmin || isReception || isTechnician
-      ? [{ href: "/devices/register", label: "Register Device", icon: PlusSquare }]
+      ? [{ href: `/${site}/devices/register`, label: "Register Device", icon: PlusSquare }]
       : []),
-    { href: "/devices", label: "Manage Devices", icon: HardDrive },
+    { href: `/${site}/devices`, label: "Manage Devices", icon: HardDrive },
     { href: guideHref, label: "Guide", icon: BookOpen },
   ];
 
   const workspace: NavItem[] = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { label: "Local", icon: MapPin, children: deviceItems("/guide/local") },
-    { label: "Intra", icon: Network, children: deviceItems("/guide/intra") },
+    { label: "Local", icon: MapPin, children: deviceItems("local", "/guide/local") },
+    { label: "Intra", icon: Network, children: deviceItems("intra", "/guide/intra") },
     { href: "/work-queue", label: "Work Queue", icon: ClipboardList },
   ];
 
