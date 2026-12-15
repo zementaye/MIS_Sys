@@ -126,7 +126,7 @@ export default async function ViewDevicePage({ params }: { params: Promise<{ id:
               </div>
               <Row label="MAC address" value={device.macAddress ?? "—"} />
               <Row label="Hostname" value={device.hostname ?? "—"} />
-              <Row label="Given by" value={device.givenByName} />
+              {device.givenByName ? <Row label="Given by" value={device.givenByName} /> : null}
               <Row
                 label="Technician"
                 value={device.technician?.fullName ?? device.secondaryAdmin?.fullName ?? "Unassigned"}

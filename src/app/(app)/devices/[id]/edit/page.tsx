@@ -34,7 +34,6 @@ export default async function EditDevicePage({ params }: { params: Promise<{ id:
               customerName: device.customer.fullName,
               phoneNumber: device.customer.phoneNumber,
               outlookEmail: device.customer.outlookEmail,
-              givenByName: device.givenByName,
               aucAssetBarcode: device.aucAssetBarcode,
               serialNumber: device.serialNumber,
               macAddress: device.macAddress ?? "",

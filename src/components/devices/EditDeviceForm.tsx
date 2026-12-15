@@ -10,7 +10,6 @@ type Initial = {
   customerName: string;
   phoneNumber: string;
   outlookEmail: string;
-  givenByName: string;
   aucAssetBarcode: string;
   serialNumber: string;
   macAddress: string;
@@ -29,7 +28,6 @@ function toFormState(initial: Initial) {
     customerName: initial.customerName,
     phoneNumber: initial.phoneNumber,
     outlookEmail: initial.outlookEmail,
-    givenByName: initial.givenByName,
     aucAssetBarcode: initial.aucAssetBarcode,
     serialNumber: initial.serialNumber,
     macAddress: initial.macAddress,
@@ -131,13 +129,6 @@ export function EditDeviceForm({
 
       <fieldset className="space-y-4">
         <legend className="text-sm font-semibold text-stone-900">Device</legend>
-        <input
-          className="input"
-          placeholder="Given by"
-          value={form.givenByName}
-          onChange={(e) => set("givenByName", e.target.value)}
-          required
-        />
         <div className="grid grid-cols-2 gap-3">
           <input
             className="input"

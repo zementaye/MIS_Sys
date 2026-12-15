@@ -63,7 +63,7 @@ export function ReceiptDocument({ job, receipt }: { job: ReceiptDocJob; receipt:
             <Field label="Full Name" value={customerDisplayName} />
             <Field label="Phone Number" value={customer.phoneNumber || "—"} />
             <Field label="Outlook Email" value={customer.outlookEmail} />
-            <Field label="Device Given By" value={job.givenByName} />
+            {job.givenByName ? <Field label="Device Given By" value={job.givenByName} /> : null}
           </FieldList>
         </div>
         <div className="min-w-0">

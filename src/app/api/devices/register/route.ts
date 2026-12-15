@@ -16,7 +16,7 @@ const RegisterDeviceSchema = z.object({
   regionalOffice: z.string().trim().max(150).optional().default(""),
   // Which register page the form was opened from (Local or Intra).
   site: z.enum(["Local", "Intra"]).default("Local"),
-  givenByName: z.string().trim().min(1).max(150),
+  givenByName: z.string().trim().max(150).optional().default(""), // no longer collected; DB column is NOT NULL so blank is stored as ""
   aucAssetBarcode: z.string().trim().min(1),
   serialNumber: z.string().trim().min(1),
   macAddress: z.string().trim().max(50).optional().default(""),
@@ -74,7 +74,6 @@ export async function POST(req: NextRequest) {
   if (
     data.customerFullName === "" ||
     normalizedEmail === "" ||
-    data.givenByName === "" ||
     data.aucAssetBarcode === "" ||
     data.serialNumber === "" ||
     data.hostname === "" ||

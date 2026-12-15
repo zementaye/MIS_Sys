@@ -10,7 +10,7 @@ const EditDeviceSchema = z.object({
   customerName: z.string().trim().min(1).max(150),
   phoneNumber: z.string().trim().max(30),
   outlookEmail: z.string().trim(),
-  givenByName: z.string().trim().min(1).max(150),
+  givenByName: z.string().trim().max(150).optional(), // no longer on the form; when omitted the stored value is left alone
   aucAssetBarcode: z.string().trim().min(1).max(120),
   serialNumber: z.string().trim().min(1).max(150),
   macAddress: z.string().trim().max(50).optional().default(""),
@@ -93,7 +93,7 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
       if (job.customer.fullName !== data.customerName) changedFields.push("customer_name");
       if (job.customer.phoneNumber !== data.phoneNumber) changedFields.push("phone_number");
       if (job.customer.outlookEmail !== data.outlookEmail) changedFields.push("outlook_email");
-      if (job.givenByName !== data.givenByName) changedFields.push("given_by_name");
+      if (data.givenByName !== undefined && job.givenByName !== data.givenByName) changedFields.push("given_by_name");
       if (job.aucAssetBarcode !== data.aucAssetBarcode) changedFields.push("auc_asset_barcode");
       if (job.serialNumber !== data.serialNumber) changedFields.push("serial_number");
       if ((job.macAddress ?? "") !== data.macAddress) changedFields.push("mac_address");
@@ -152,7 +152,7 @@ export async function PATCH(req: NextRequest, { params }: RouteContext) {
           hostname: data.hostname || null,
           reportedProblem,
           expectedCompletionDate: data.expectedCompletionDate ? new Date(data.expectedCompletionDate) : null,
-          givenByName: data.givenByName,
+          givenByName: data.givenByName ?? job.givenByName,
         },
       });
 

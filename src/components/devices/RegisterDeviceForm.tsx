@@ -36,7 +36,6 @@ function defaultCustomer(): CustomerState {
 }
 
 type DeviceEntry = {
-  givenByName: string;
   aucAssetBarcode: string; // shown to the user as "PC barcode"
   serialNumber: string; // shown to the user as "PC serial number"
   macAddress: string;
@@ -56,7 +55,6 @@ type DeviceEntry = {
 // device in the batch.
 function emptyDevice(previous?: DeviceEntry): DeviceEntry {
   return {
-    givenByName: previous?.givenByName ?? "",
     aucAssetBarcode: "",
     serialNumber: "",
     macAddress: "",
@@ -160,7 +158,6 @@ export function RegisterDeviceForm({
       customer.outlookEmail.trim() !== "" ||
       devices.some(
         (d) =>
-          d.givenByName.trim() !== "" ||
           d.aucAssetBarcode.trim() !== "" ||
           d.serialNumber.trim() !== "" ||
           d.hostname.trim() !== HOSTNAME_PREFIX
@@ -519,13 +516,6 @@ export function RegisterDeviceForm({
               </button>
             )}
           </div>
-          <input
-            className="input"
-            placeholder="Given by (name of person dropping off)"
-            value={device.givenByName}
-            onChange={(e) => setDeviceField(index, "givenByName", e.target.value)}
-            required
-          />
           <div className="grid grid-cols-2 gap-3">
             <div>
               <div className="relative">
