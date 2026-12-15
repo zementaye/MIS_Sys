@@ -15,7 +15,7 @@ const HOSTNAME_PREFIX = "AUC-HQ-";
 // server). Deliberately excludes the Outlook password on every save/load —
 // stashing a plaintext credential in localStorage would be a real risk on
 // a shared reception PC, so that field always has to be retyped.
-const DRAFT_KEY = "arp-register-device-draft";
+const DRAFT_KEY_PREFIX = "arp-register-device-draft";
 
 type CustomerState = {
   customerId: string; // "" = will create a new customer row on submit
@@ -75,9 +75,9 @@ function emptyDevice(previous?: DeviceEntry): DeviceEntry {
   };
 }
 
-function loadDraft(): { customer: CustomerState; devices: DeviceEntry[] } | null {
+function loadDraft(draftKey: string): { customer: CustomerState; devices: DeviceEntry[] } | null {
   try {
-    const raw = window.localStorage.getItem(DRAFT_KEY);
+    const raw = window.localStorage.getItem(draftKey);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object") return null;
@@ -113,11 +113,15 @@ const DUP_MESSAGES: Record<DupField, string> = {
 export function RegisterDeviceForm({
   technicians,
   isTechnician,
+  site,
 }: {
   technicians: Technician[];
   isTechnician: boolean;
+  /** Which register page this is: Local and Intra keep separate drafts and device lists. */
+  site: "Local" | "Intra";
 }) {
   const router = useRouter();
+  const DRAFT_KEY = `${DRAFT_KEY_PREFIX}-${site.toLowerCase()}`;
   const [customer, setCustomer] = useState<CustomerState>(defaultCustomer());
   const [devices, setDevices] = useState<DeviceEntry[]>([emptyDevice()]);
   const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
@@ -142,7 +146,7 @@ export function RegisterDeviceForm({
   // fields in with different values than the server sent, tripping a
   // hydration mismatch.
   useEffect(() => {
-    const draft = loadDraft();
+    const draft = loadDraft(DRAFT_KEY);
     if (draft) {
       setCustomer(draft.customer);
       setDevices(draft.devices);
@@ -324,7 +328,7 @@ export function RegisterDeviceForm({
     const registered: { repairJobId: number; hostname: string; receiptNumber: string }[] = [];
     try {
       for (let i = 0; i < devices.length; i++) {
-        const payload = { ...customer, ...devices[i], customerId };
+        const payload = { ...customer, ...devices[i], customerId, site };
         const res = await fetch("/api/devices/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -504,12 +508,15 @@ export function RegisterDeviceForm({
           value={customer.outlookPassword}
           onChange={(e) => setCustomerField("outlookPassword", e.target.value)}
         />
-        <input
-          className="input"
-          placeholder="Regional office / location (optional, e.g. for Intra devices)"
-          value={customer.regionalOffice}
-          onChange={(e) => setCustomerField("regionalOffice", e.target.value)}
-        />
+        {site === "Intra" && (
+          <input
+            className="input"
+            placeholder="Regional office / location (required)"
+            required
+            value={customer.regionalOffice}
+            onChange={(e) => setCustomerField("regionalOffice", e.target.value)}
+          />
+        )}
       </fieldset>
 
       {devices.map((device, index) => (

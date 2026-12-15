@@ -104,6 +104,7 @@ export default async function ViewDevicePage({ params }: { params: Promise<{ id:
                   />
                 </dd>
               </div>
+              <Row label="Site" value={device.site} />
               {device.customer.regionalOffice && <Row label="Regional office" value={device.customer.regionalOffice} />}
             </dl>
           </section>

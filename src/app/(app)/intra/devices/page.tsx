@@ -5,5 +5,5 @@ export default function Page({
 }: {
   searchParams: Promise<{ search?: string; status?: string; technician?: string; page?: string }>;
 }) {
-  return <ManageDevicesView searchParams={searchParams} basePath="/intra/devices" />;
+  return <ManageDevicesView searchParams={searchParams} basePath="/intra/devices" site="Intra" />;
 }

@@ -14,6 +14,8 @@ const RegisterDeviceSchema = z.object({
   outlookEmail: z.string().trim().min(1), // local part or full address; normalized below
   outlookPassword: z.string().default(""),
   regionalOffice: z.string().trim().max(150).optional().default(""),
+  // Which register page the form was opened from (Local or Intra).
+  site: z.enum(["Local", "Intra"]).default("Local"),
   givenByName: z.string().trim().min(1).max(150),
   aucAssetBarcode: z.string().trim().min(1),
   serialNumber: z.string().trim().min(1),
@@ -80,6 +82,9 @@ export async function POST(req: NextRequest) {
     reportedProblem === ""
   ) {
     return NextResponse.json({ error: "Please complete every required field." }, { status: 400 });
+  }
+  if (data.site === "Intra" && data.regionalOffice === "") {
+    return NextResponse.json({ error: "Regional office is required for Intra devices." }, { status: 400 });
   }
   if (assignedTechnicianId !== "" && !/^\d+$/.test(assignedTechnicianId)) {
     return NextResponse.json({ error: "Please select a valid Technician." }, { status: 400 });
@@ -233,6 +238,7 @@ export async function POST(req: NextRequest) {
           assignedSecondaryAdminId: secondaryAdminId,
           expectedCompletionDate: data.expectedCompletionDate ? new Date(data.expectedCompletionDate) : null,
           status: "Received",
+          site: data.site,
           givenByName: data.givenByName,
           acceptedBy: session.userId,
         },

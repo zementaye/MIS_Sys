@@ -84,6 +84,8 @@ model RepairJob {
   assignedTechnicianId          Int?    @map("assigned_technician_id")
   assignedSecondaryAdminId      Int?    @map("assigned_secondary_admin_id")
   status                        String  @default("Received") @db.VarChar(20)
+  // Which register page the device came in through: "Local" or "Intra".
+  site                          String  @default("Local") @db.VarChar(10)
   givenByName                   String  @map("given_by_name") @db.VarChar(150)
   acceptedBy                    Int     @map("accepted_by")
   receivedAt                    DateTime @default(now()) @map("received_at")
@@ -103,6 +105,7 @@ model RepairJob {
   whatsappLogs           WhatsappLog[]
 
   @@index([expectedCompletionDate])
+  @@index([site])
   @@map("repair_jobs")
 }
 

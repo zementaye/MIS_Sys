@@ -18,9 +18,12 @@ const PAGE_SIZE = 10;
 export async function ManageDevicesView({
   searchParams,
   basePath,
+  site,
 }: {
   searchParams: Promise<{ search?: string; status?: string; technician?: string; page?: string }>;
   basePath: string;
+  /** Limit the list to one site; omit (legacy /devices) to show all devices. */
+  site?: "Local" | "Intra";
 }) {
   const session = await getSession();
   if (!session) redirect("/login");
@@ -55,6 +58,7 @@ export async function ManageDevicesView({
   }
 
   const where: RepairJobWhereInput = {
+    ...(site ? { site } : {}),
     ...(isSecondaryAdmin ? { assignedSecondaryAdminId: session.userId } : {}),
     ...(!isTechnicianRole && technicianFilter ? { assignedTechnicianId: technicianFilter } : {}),
     ...(statusFilter ? { status: statusFilter } : {}),
