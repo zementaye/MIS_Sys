@@ -45,18 +45,37 @@ export function UpdateRepairForm({
     setForm((f) => ({ ...f, [key]: value }));
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    save(form.status);
+  }
+
+  // One tap saves the new status together with whatever is filled in below.
+  function tapStatus(status: string) {
+    if (status === "Delivered") {
+      const unticked =
+        (initial.chargerReceived && !form.chargerReturned) ||
+        (initial.networkCableReceived && !form.networkCableReturned) ||
+        (initial.bagReceived && !form.bagReturned);
+      const warning = unticked ? " Some accessories are not ticked as returned." : "";
+      if (!window.confirm(`Mark this device as Delivered?${warning}`)) return;
+    }
+    set("status", status);
+    save(status);
+  }
+
+  async function save(status: string) {
     setMessage(null);
     setLoading(true);
     try {
       const res = await fetch(`/api/repairs/${deviceId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, status }),
       });
       const data = await res.json();
       if (!res.ok) {
+        set("status", initial.status);
         setMessage({ type: "error", text: data.error ?? "The repair update could not be saved." });
         return;
       }
@@ -65,6 +84,7 @@ export function UpdateRepairForm({
         text += ` ${data.workflowReceiptType} receipt available: ${data.workflowReceiptReference}.`;
       }
       setMessage({ type: "success", text });
+      set("changeNote", "");
 
       // Received / Ready / Delivered each have a follow-up page (WhatsApp
       // message; Ready and Delivered also a printable for signature) so those
@@ -76,15 +96,16 @@ export function UpdateRepairForm({
       // Technician); Secondary Admin has no WhatsApp/receipt access and stays here.
       const opensFollowUp =
         canSendWhatsapp &&
-        (form.status === "Delivered" ||
-          (form.status === "Ready" && data.statusChanged) ||
-          (form.status === "Received" && data.statusChanged));
+        (status === "Delivered" ||
+          (status === "Ready" && data.statusChanged) ||
+          (status === "Received" && data.statusChanged));
       if (opensFollowUp) {
         router.push(`/repairs/${deviceId}/follow-up`);
         return;
       }
       router.refresh();
     } catch {
+      set("status", initial.status);
       setMessage({ type: "error", text: "Could not reach the server. Please try again." });
     } finally {
       setLoading(false);
@@ -104,24 +125,33 @@ export function UpdateRepairForm({
       )}
 
       <div>
-        <label className="mb-1 block text-sm font-medium text-stone-700">Status</label>
-        <select className="input" value={form.status} onChange={(e) => set("status", e.target.value)}>
+        <p className="mb-1 text-sm font-medium text-stone-700">Status (tap to save)</p>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {STATUSES.map((s) => (
-            <option key={s} value={s}>
+            <button
+              key={s}
+              type="button"
+              onClick={() => tapStatus(s)}
+              disabled={loading || s === initial.status}
+              aria-pressed={s === form.status}
+              className={`rounded-xl border px-3 py-4 text-sm font-semibold transition ${
+                s === form.status
+                  ? "border-transparent bg-brand-gradient text-white"
+                  : "border-stone-300 text-stone-700 hover:border-brand-400"
+              }`}
+            >
               {s}
-            </option>
+            </button>
           ))}
-        </select>
+        </div>
       </div>
 
-      {form.status !== initial.status && (
-        <input
-          className="input"
-          placeholder="Status-change note (optional)"
-          value={form.changeNote}
-          onChange={(e) => set("changeNote", e.target.value)}
-        />
-      )}
+      <input
+        className="input"
+        placeholder="Status-change note (optional, type before tapping)"
+        value={form.changeNote}
+        onChange={(e) => set("changeNote", e.target.value)}
+      />
 
       <div>
         <label className="mb-1 block text-sm font-medium text-stone-700">Technician diagnosis</label>
