@@ -130,7 +130,7 @@ export function EditDeviceForm({
 
       <fieldset className="space-y-4">
         <legend className="text-sm font-semibold text-stone-900">Device</legend>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="relative">
             <input
               className="input pr-10"

@@ -517,7 +517,7 @@ export function RegisterDeviceForm({
               </button>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <div className="relative">
                 <input
@@ -605,7 +605,7 @@ export function RegisterDeviceForm({
                 <p className="mt-1 text-xs text-red-600">{DUP_MESSAGES.hostname}</p>
               )}
             </div>
-            <div className="relative col-span-2">
+            <div className="relative sm:col-span-2">
               <input
                 className={`input pr-10 ${!device.nicReceived ? "cursor-not-allowed opacity-50" : ""}`}
                 placeholder="Network cable barcode"

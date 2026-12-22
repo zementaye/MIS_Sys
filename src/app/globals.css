@@ -495,3 +495,8 @@ html[data-theme="dark"] .text-pink-900 { color: rgb(249 168 212); }
 @media (prefers-reduced-motion: reduce) {
   .repair-gear, .repair-beam { animation: none; }
 }
+
+/* Phones: iOS zooms the page when a field under 16px is focused. */
+@media (max-width: 639px) {
+  input.input, select.input, textarea.input { font-size: 16px; }
+}
