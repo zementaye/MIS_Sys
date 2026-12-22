@@ -486,3 +486,12 @@ html[data-theme="dark"] .text-pink-900 { color: rgb(249 168 212); }
 .bg-brand-gradient.text-white {
   color: #03161c;
 }
+
+/* Repair loader */
+.repair-gear { transform-origin: 66px 39px; animation: repair-spin 2.4s linear infinite; }
+.repair-beam { animation: repair-scan 1.4s ease-in-out infinite alternate; }
+@keyframes repair-spin { to { transform: rotate(360deg); } }
+@keyframes repair-scan { to { transform: translateY(49px); } }
+@media (prefers-reduced-motion: reduce) {
+  .repair-gear, .repair-beam { animation: none; }
+}

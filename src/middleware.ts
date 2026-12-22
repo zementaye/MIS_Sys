@@ -16,6 +16,10 @@ const PUBLIC_PATHS = [
   // without a session cookie, or both of those return a redirect-to-login
   // instead of a plain 200, defeating the point of a health check.
   "/api/health",
+  // The phone fetches these without a login cookie when adding to home screen.
+  "/manifest.webmanifest",
+  "/icon-",
+  "/apple-touch-icon.png",
 ];
 
 export async function middleware(req: NextRequest) {

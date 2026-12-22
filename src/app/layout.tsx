@@ -1,3 +1,4 @@
+import { ActivityOverlay } from "@/components/ActivityOverlay";
 import type { Metadata } from "next";
 import { Space_Grotesk, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
@@ -26,6 +27,8 @@ const mono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "AUC MIS Repair Management",
   description: "Device repair tracking and workflow management",
+  appleWebApp: { capable: true, title: "MIS Repair", statusBarStyle: "default" },
+  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
 };
 
 // Runs before first paint so the page never flashes the wrong theme.
@@ -55,6 +58,7 @@ export default function RootLayout({
           <span className="blob-3" />
         </div>
         {children}
+        <ActivityOverlay />
       </body>
     </html>
   );
