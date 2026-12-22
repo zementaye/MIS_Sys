@@ -14,11 +14,14 @@ export function BarcodeScanButton({
   label,
   disabled,
   className = "",
+  children,
 }: {
   onScan: (value: string) => void;
   label: string;
   disabled?: boolean;
   className?: string;
+  /** Custom button content; className then supplies all the styling. */
+  children?: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -29,9 +32,13 @@ export function BarcodeScanButton({
         onClick={() => setOpen(true)}
         disabled={disabled}
         aria-label={`Scan ${label} with camera`}
-        className={`flex h-9 w-9 items-center justify-center rounded-lg text-stone-500 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-40 ${className}`}
+        className={
+          children
+            ? className
+            : `flex h-9 w-9 items-center justify-center rounded-lg text-stone-500 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-40 ${className}`
+        }
       >
-        <ScanLine size={18} aria-hidden />
+        {children ?? <ScanLine size={18} aria-hidden />}
       </button>
       {open && (
         <ScannerOverlay

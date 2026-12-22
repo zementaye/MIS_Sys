@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { ScanLine } from "lucide-react";
+import { BarcodeScanButton } from "@/components/BarcodeScanButton";
 import { Sidebar } from "@/components/Sidebar";
 import { TopBar } from "@/components/TopBar";
 import type { SessionPayload } from "@/lib/auth";
@@ -27,6 +29,9 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  // Forms have their own scan buttons, and the floating one would cover them.
+  const showScan = !/\/(register|edit)$/.test(pathname);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(true);
@@ -112,7 +117,19 @@ export function AppShell({
           sidebarOpen={isDesktop ? !collapsed : mobileOpen}
         />
         {children}
+        {/* Keeps the floating button from covering the end of the page. */}
+        {showScan && <div className="h-24 shrink-0 md:hidden" aria-hidden />}
       </div>
+      {showScan && !mobileOpen && (
+        <BarcodeScanButton
+          label="PC"
+          className="btn-primary fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] right-4 z-20 gap-2 !px-6 !py-4 shadow-glow-lg md:!hidden"
+          onScan={(value) => router.push(`/devices?search=${encodeURIComponent(value)}`)}
+        >
+          <ScanLine size={22} aria-hidden />
+          Scan PC
+        </BarcodeScanButton>
+      )}
     </div>
   );
 }
