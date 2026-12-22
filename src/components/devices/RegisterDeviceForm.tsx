@@ -1,9 +1,9 @@
 "use client";
 
-import { BarcodeScanButton } from "@/components/BarcodeScanButton";
+import { BarcodeScanButton, ScannerOverlay } from "@/components/BarcodeScanButton";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MessageCircle, Plus, Trash2 } from "lucide-react";
+import { MessageCircle, Plus, ScanLine, Trash2 } from "lucide-react";
 
 type Technician = { id: number; fullName: string; role: string };
 
@@ -134,6 +134,9 @@ export function RegisterDeviceForm({
   const searchTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [dupChecks, setDupChecks] = useState<Record<string, boolean>>({});
+
+  // "Scan all": which device and which of its barcodes the camera is on.
+  const [sequence, setSequence] = useState<{ index: number; step: number } | null>(null);
 
   // Restore an unsubmitted draft after mount (not during the initial
   // render) so server-rendered and first-client-rendered markup match —
@@ -306,6 +309,70 @@ export function RegisterDeviceForm({
     } catch {
       // Best-effort — the real check still happens on submit either way.
     }
+  }
+
+  function stepsFor(device: DeviceEntry) {
+    const steps: { key: "aucAssetBarcode" | "serialNumber" | "networkCableBarcode"; label: string }[] = [
+      { key: "aucAssetBarcode", label: "PC barcode" },
+      { key: "serialNumber", label: "serial number" },
+    ];
+    if (device.nicReceived) steps.push({ key: "networkCableBarcode", label: "network cable" });
+    return steps;
+  }
+
+  function renderSequence() {
+    if (!sequence) return null;
+    const { index, step } = sequence;
+    const device = devices[index];
+    if (!device) return null;
+    const steps = stepsFor(device);
+    const current = steps[step];
+    const button = "rounded-full px-5 py-3 text-sm font-semibold";
+    return (
+      <ScannerOverlay
+        label={current?.label ?? "PC"}
+        hint={
+          current
+            ? `Device ${index + 1} · ${step + 1} of ${steps.length}: scan the ${current.label}`
+            : `Device ${index + 1} scanned`
+        }
+        // When finished, ignore everything until a button is tapped.
+        ignore={steps.slice(0, step).map((s) => device[s.key])}
+        onClose={() => setSequence(null)}
+        onScan={(value) => {
+          if (!current) return;
+          setDeviceField(index, current.key, value);
+          if (current.key !== "networkCableBarcode") {
+            clearDupCheck(index, current.key);
+            checkDuplicate(index, current.key, value);
+          }
+          setSequence({ index, step: step + 1 });
+        }}
+        footer={
+          current ? (
+            <button type="button" className={`${button} bg-black/60 text-white`} onClick={() => setSequence({ index, step: step + 1 })}>
+              Skip
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                className={`${button} bg-white text-black`}
+                onClick={() => {
+                  addDevice();
+                  setSequence({ index: devices.length, step: 0 });
+                }}
+              >
+                Scan another PC
+              </button>
+              <button type="button" className={`${button} bg-black/60 text-white`} onClick={() => setSequence(null)}>
+                Done
+              </button>
+            </>
+          )
+        }
+      />
+    );
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -517,6 +584,14 @@ export function RegisterDeviceForm({
               </button>
             )}
           </div>
+          <button
+            type="button"
+            onClick={() => setSequence({ index, step: 0 })}
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-brand-400 py-3 text-sm font-semibold text-brand-700 sm:hidden"
+          >
+            <ScanLine size={18} aria-hidden />
+            Scan all barcodes
+          </button>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <div className="relative">
@@ -709,6 +784,7 @@ export function RegisterDeviceForm({
         <Plus size={16} />
         Add device
       </button>
+      {renderSequence()}
 
       <button type="submit" disabled={loading} className="btn-primary w-full">
         {loading ? "Registering…" : "Register devices"}

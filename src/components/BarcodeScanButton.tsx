@@ -54,20 +54,29 @@ export function BarcodeScanButton({
   );
 }
 
-function ScannerOverlay({
+export function ScannerOverlay({
   label,
   onScan,
   onClose,
+  ignore,
+  hint,
+  footer,
 }: {
   label: string;
   onScan: (value: string) => void;
   onClose: () => void;
+  /** Codes already captured, so the previous label isn't read again. */
+  ignore?: string[];
+  hint?: string;
+  footer?: React.ReactNode;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<MediaStreamTrack | null>(null);
   const onScanRef = useRef(onScan);
   onScanRef.current = onScan;
+  const ignoreRef = useRef(ignore);
+  ignoreRef.current = ignore;
 
   const [error, setError] = useState("");
   const [hasTorch, setHasTorch] = useState(false);
@@ -135,9 +144,13 @@ function ScannerOverlay({
             const value = (await detector.detect(canvas))[0]?.rawValue.trim() ?? "";
             if (stopped) return;
             // Two matching reads in a row, to avoid accepting a misread.
-            if (value && value === last) {
+            if (value && value === last && !ignoreRef.current?.includes(value)) {
               navigator.vibrate?.(80);
               onScanRef.current(value);
+              // A single scan closes the overlay; a sequence keeps it open,
+              // so pause while the phone moves to the next label.
+              last = "";
+              timer = setTimeout(run, 900);
               return;
             }
             if (value) last = value;
@@ -182,8 +195,9 @@ function ScannerOverlay({
         />
       </div>
       <p className="absolute inset-x-0 bottom-10 px-6 text-center text-sm text-white">
-        {error || `Line up the ${label} barcode inside the frame`}
+        {error || hint || `Line up the ${label} barcode inside the frame`}
       </p>
+      {footer && <div className="absolute inset-x-0 bottom-24 flex justify-center gap-3 px-6">{footer}</div>}
       <div className="absolute inset-x-0 top-0 flex justify-between p-4">
         <button type="button" onClick={onClose} aria-label="Close scanner" className="rounded-full bg-black/60 p-3 text-white">
           <X size={22} aria-hidden />
