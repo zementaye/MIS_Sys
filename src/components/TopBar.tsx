@@ -1,5 +1,6 @@
 "use client";
 
+import { BarcodeScanButton } from "@/components/BarcodeScanButton";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Bell, Loader2, Menu, PanelLeftClose, PanelLeftOpen, Search } from "lucide-react";
@@ -137,6 +138,11 @@ export function TopBar({
           />
         </label>
       </form>
+      <BarcodeScanButton
+        label="device"
+        className="shrink-0"
+        onScan={(value) => router.push(`/devices?search=${encodeURIComponent(value)}`)}
+      />
 
       <div className="ml-auto flex shrink-0 items-center gap-1">
       <ThemeToggle />

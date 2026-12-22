@@ -1,5 +1,6 @@
 "use client";
 
+import { BarcodeScanButton } from "@/components/BarcodeScanButton";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -130,20 +131,34 @@ export function EditDeviceForm({
       <fieldset className="space-y-4">
         <legend className="text-sm font-semibold text-stone-900">Device</legend>
         <div className="grid grid-cols-2 gap-3">
-          <input
-            className="input"
-            placeholder="PC barcode"
-            value={form.aucAssetBarcode}
-            onChange={(e) => set("aucAssetBarcode", e.target.value)}
-            required
-          />
-          <input
-            className="input"
-            placeholder="Serial number"
-            value={form.serialNumber}
-            onChange={(e) => set("serialNumber", e.target.value)}
-            required
-          />
+          <div className="relative">
+            <input
+              className="input pr-10"
+              placeholder="PC barcode"
+              value={form.aucAssetBarcode}
+              onChange={(e) => set("aucAssetBarcode", e.target.value)}
+              required
+            />
+            <BarcodeScanButton
+              label="PC barcode"
+              className="absolute right-1 top-1/2 -translate-y-1/2"
+              onScan={(value) => set("aucAssetBarcode", value)}
+            />
+          </div>
+          <div className="relative">
+            <input
+              className="input pr-10"
+              placeholder="Serial number"
+              value={form.serialNumber}
+              onChange={(e) => set("serialNumber", e.target.value)}
+              required
+            />
+            <BarcodeScanButton
+              label="serial number"
+              className="absolute right-1 top-1/2 -translate-y-1/2"
+              onScan={(value) => set("serialNumber", value)}
+            />
+          </div>
           <input
             className="input"
             placeholder="MAC address"
@@ -197,12 +212,19 @@ export function EditDeviceForm({
           />
           Charger received
         </label>
-        <input
-          className="input"
-          placeholder="Network cable barcode"
-          value={form.networkCableBarcode}
-          onChange={(e) => set("networkCableBarcode", e.target.value)}
-        />
+        <div className="relative">
+          <input
+            className="input pr-10"
+            placeholder="Network cable barcode"
+            value={form.networkCableBarcode}
+            onChange={(e) => set("networkCableBarcode", e.target.value)}
+          />
+          <BarcodeScanButton
+            label="network cable"
+            className="absolute right-1 top-1/2 -translate-y-1/2"
+            onScan={(value) => set("networkCableBarcode", value)}
+          />
+        </div>
         <label className="flex items-center gap-2 text-sm text-stone-700">
           <input type="checkbox" checked={form.bagReceived} onChange={(e) => set("bagReceived", e.target.checked)} />
           Bag received

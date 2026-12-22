@@ -1,8 +1,9 @@
 "use client";
 
+import { BarcodeScanButton } from "@/components/BarcodeScanButton";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { MessageCircle, Plus, ScanLine, Trash2 } from "lucide-react";
+import { MessageCircle, Plus, Trash2 } from "lucide-react";
 
 type Technician = { id: number; fullName: string; role: string };
 
@@ -531,9 +532,14 @@ export function RegisterDeviceForm({
                   onBlur={(e) => checkDuplicate(index, "aucAssetBarcode", e.target.value)}
                   required
                 />
-                <ScanLine
-                  size={16}
-                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-stone-400"
+                <BarcodeScanButton
+                  label="PC barcode"
+                  className="absolute right-1 top-1/2 -translate-y-1/2"
+                  onScan={(value) => {
+                    setDeviceField(index, "aucAssetBarcode", value);
+                    clearDupCheck(index, "aucAssetBarcode");
+                    checkDuplicate(index, "aucAssetBarcode", value);
+                  }}
                 />
               </div>
               {dupChecks[dupKey(index, "aucAssetBarcode")] && (
@@ -554,9 +560,14 @@ export function RegisterDeviceForm({
                   onBlur={(e) => checkDuplicate(index, "serialNumber", e.target.value)}
                   required
                 />
-                <ScanLine
-                  size={16}
-                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-stone-400"
+                <BarcodeScanButton
+                  label="serial number"
+                  className="absolute right-1 top-1/2 -translate-y-1/2"
+                  onScan={(value) => {
+                    setDeviceField(index, "serialNumber", value);
+                    clearDupCheck(index, "serialNumber");
+                    checkDuplicate(index, "serialNumber", value);
+                  }}
                 />
               </div>
               {dupChecks[dupKey(index, "serialNumber")] && (
@@ -604,10 +615,14 @@ export function RegisterDeviceForm({
                 disabled={!device.nicReceived}
                 required={device.nicReceived}
               />
-              <ScanLine
-                size={16}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-stone-400"
-              />
+              <BarcodeScanButton
+                  label="network cable"
+                  disabled={!device.nicReceived}
+                  className="absolute right-1 top-1/2 -translate-y-1/2"
+                  onScan={(value) => {
+                    setDeviceField(index, "networkCableBarcode", value);
+                  }}
+                />
             </div>
           </div>
 

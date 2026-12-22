@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@prisma/client": "^5.20.0",
+    "barcode-detector": "3.2.6",
     "bcryptjs": "^2.4.3",
     "jose": "^5.9.3",
     "jszip": "^3.10.2",
